@@ -2,13 +2,13 @@
 A generic singly linked list implementation written in C.
 
 ## Features
-- Push front / back
-- Insert / remove by index
-- Search
-- Iterator
-- Reverse
-- Generic data with "void *"
-- Ownership-aware memory management
+- [] Push front / back
+- [] Insert / remove by index
+- [] Search
+- [] Iterator
+- [] Reverse
+- [] Generic data with "void *"
+- [] Ownership-aware memory management
 
 ## Build
 make
@@ -16,7 +16,6 @@ make
 make test
 ## Example
 List *list = list_create();
-
 list_push_back(list, data);
 list_push_front(list, data);
 
