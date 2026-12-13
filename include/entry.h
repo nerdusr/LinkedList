@@ -19,13 +19,9 @@ struct Entry
 {
     type_t type;
     void *value;
-    void (*print)(Entry *v);
+    void (*print)(Entry *e);
 };
 
-void print_int(Entry *e);
-void print_float(Entry *e);
-void print_char(Entry *e);
-void print_string(Entry *e);
 Entry *make_entry(void *value, size_t size, type_t type);
-void free_entry(Entry *e);
+void destroy_entry(Entry *e);
 void print_entry(Entry *e);

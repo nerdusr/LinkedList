@@ -13,6 +13,11 @@ entry:
 linkedlist:
 	$(CC) -c $(FLAGS) $(SRC_FOLDER)/linkedlist.c -o linkedlist.o
 
+ee:
+	$(CC) $(FLAGS) $(SRC_FOLDER)/entry.c -o entry
+	./entry
+
+
 clean:
 	rm -rf *.o
 	rm -rf *.out

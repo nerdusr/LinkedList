@@ -4,83 +4,66 @@
 
 #include "../include/entry.h"
 
-void print_int(Entry *e)     { printf("%d -> ", *(int *) e->value);     }
-void print_float(Entry *e)   { printf("%.2f -> ", *(float *) e->value); }
-void print_char(Entry *e)    { printf("%c -> ", *(char *) e->value);    }
-void print_string(Entry *e)  { printf("%s -> ", (char *) e->value);     }
-
-Entry *make_entry(void *value, size_t size, type_t type)
-{
-    Entry *e = malloc(sizeof(Entry));
-    if (!e) return NULL;
-
-    memset(e, 0, sizeof(Entry));
-    
-    e->type = type;
-    
-    e->value = malloc(size);
-    if (e->value == NULL) return NULL;
-
-    memcpy(e->value, value, size);
-    
-    switch (type)
-    {
-        case INT:
-            e->print = print_int;
-            break;
-        
-        case FLOAT:
-            e->print = print_float;
-            break;
-        
-        case CHAR:
-            e->print = print_char;
-            break;
-        
-        case STRING:
-            e->print = print_string;
-            break;
-
-        default:
-            free(e->value);
-            free(e);
-            return NULL;
-            break;
-    }       
-
-    return e;
-}
-
-void free_entry(Entry *e)
-{
-    free(e->value);
-    free(e->print);
-    free(e);
-}
-
 void print_entry(Entry *e)
 {
     void *v = e->value;
     switch (e->type)
     {
         case INT:
-            print_int(v);
+            printf("%d -> ", *(int *) v);
             break;
-        
         case FLOAT:
-            print_float(v);
+            printf("%f -> ", *(float *) v);
             break;
-        
         case CHAR:
-            print_char(v);
+            printf("%c -> ", *(char *) v); 
             break;
-        
         case STRING:
-            print_string(v);
+            printf("%s -> ", (char *) v);  
             break;
-
         default:
+            printf("Invalid type!\n");
             break;
-    }       
+    }
 }
 
+Entry *make_entry(void *value, size_t size, type_t type)
+{
+    if (value == NULL) return NULL;
+
+    Entry *e = malloc(sizeof(Entry));
+    if (!e) return NULL;
+    
+    memset(e, 0, sizeof(Entry));
+    // For string, the size includes the number of characters plus the null terminator.
+    size *= (type == STRING) ? strlen((char *) value) + 1 : 1;
+    e->type = type;
+    e->print = print_entry;
+    e->value = malloc(size);
+    
+    if (e->value == NULL)
+    {
+        free(e);
+        return NULL;
+    };
+
+    memcpy(e->value, value, size);
+    return e;
+}
+
+void destroy_entry(Entry *e)
+{
+    free(e->value);
+    free(e);
+}
+
+int main()
+{
+    Entry *e1 = make_entry(make_string("hello world"), sizeof(char *), STRING);
+    if (!e1) return 1;
+
+    print_entry(e1);
+    destroy_entry(e1);
+
+    return 0;
+}
