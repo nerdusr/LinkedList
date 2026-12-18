@@ -1,10 +1,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <assert.h>
 
 #include "../include/entry.h"
 
-void print_entry(Entry *e)
+void entry_print(Entry *e)
 {
     void *v = e->value;
     switch (e->type)
@@ -27,7 +28,7 @@ void print_entry(Entry *e)
     }
 }
 
-Entry *make_entry(void *value, size_t size, type_t type)
+Entry *entry_make(void *value, size_t size, type_t type)
 {
     if (value == NULL) return NULL;
 
@@ -35,10 +36,10 @@ Entry *make_entry(void *value, size_t size, type_t type)
     if (!e) return NULL;
     
     memset(e, 0, sizeof(Entry));
+    e->type = type;
     // For string, the size includes the number of characters plus the null terminator.
     size *= (type == STRING) ? strlen((char *) value) + 1 : 1;
-    e->type = type;
-    e->print = print_entry;
+    e->print = entry_print;
     e->value = malloc(size);
     
     if (e->value == NULL)
@@ -48,22 +49,46 @@ Entry *make_entry(void *value, size_t size, type_t type)
     };
 
     memcpy(e->value, value, size);
+    free(value);    
     return e;
 }
 
-void destroy_entry(Entry *e)
+int *entry_make_int(int n)
 {
-    free(e->value);
-    free(e);
+    int *number = malloc(INT_SIZE);
+    if (!number) return NULL;
+    *number = n;
+    return number;
 }
 
-int main()
+float *entry_make_float(float f)
 {
-    Entry *e1 = make_entry(make_string("hello world"), sizeof(char *), STRING);
-    if (!e1) return 1;
+    float *number = malloc(FLOAT_SIZE);
+    if (!number) return NULL;
+    *number = f;
+    return number;
+}
 
-    print_entry(e1);
-    destroy_entry(e1);
+char *entry_make_char(char c)
+{
+    char *ch = malloc(CHAR_SIZE);
+    if (!ch) return NULL;
+    *ch = c;
+    return ch;
+}
 
-    return 0;
+char *entry_make_string(char *str)
+{
+    size_t size = strlen(str) + 1;           // include null-terminator character
+    char *string = malloc(CHAR_SIZE * size);
+    if (!string) return NULL;
+    memcpy(string, str, size);
+    return string;
+}
+
+void entry_destroy(Entry *e)
+{
+    if (e->value == NULL || e == NULL) return ;
+    free(e->value);
+    free(e);
 }
